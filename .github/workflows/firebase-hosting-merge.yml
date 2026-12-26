@@ -9,7 +9,12 @@ on:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
+    env:
+      # Nothing is deployed until the Firebase secrets are added (see the README).
+      CAN_DEPLOY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.VITE_FIREBASE_PROJECT_ID != '' }}
     steps:
+      - if: env.CAN_DEPLOY != 'true'
+        run: echo "::notice::Skipping deploy. Add the FIREBASE_SERVICE_ACCOUNT and VITE_FIREBASE_* secrets to deploy (see the README)."
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -32,9 +37,10 @@ jobs:
           VITE_LAB_FIREBASE_APP_ID: ${{ secrets.VITE_LAB_FIREBASE_APP_ID }}
           VITE_LAB_FIRESTORE_DATABASE_ID: ${{ secrets.VITE_LAB_FIRESTORE_DATABASE_ID }}
           VITE_LAB_URL: ${{ secrets.VITE_LAB_URL }}
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - if: env.CAN_DEPLOY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
-          projectId: your-firebase-project-id
+          projectId: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}

@@ -61,7 +61,7 @@ Open the address it prints. Without Firebase, everything is saved **in that brow
    firebase deploy --only firestore
    ```
 
-   Also replace `your-firebase-project-id` in `.firebaserc` and in both files under `.github/workflows/` with your project ID.
+   (This also writes your project ID into `.firebaserc`.)
 
 Run `npm run dev` again and sign in with Google. You're syncing.
 
@@ -86,7 +86,7 @@ Your site is now at `https://YOUR-PROJECT-ID.web.app`. Run that command again wh
    - `VITE_SITE_NAME`: your first name (optional).
 3. Delete the downloaded JSON file from your computer.
 
-Pull requests also get a temporary preview link.
+Until those secrets are added, the GitHub workflow builds the site and skips the deploy, so nothing fails. Pull requests also get a temporary preview link.
 
 ---
 
