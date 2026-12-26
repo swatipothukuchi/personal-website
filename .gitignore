@@ -1,0 +1,12 @@
+node_modules
+dist
+.env.local
+.firebase
+.DS_Store
+
+# local-only
+.claude/settings.local.json
+*.log
+.env
+.env.*
+!.env.example
