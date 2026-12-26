@@ -105,7 +105,7 @@ export default function SettingsPage({ rows, notify, s, gcal }) {
           })()}
         </div>
       </section>
-      <section className="panel p-4 mb-4">
+      {APP_ICONS.length > 1 && <section className="panel p-4 mb-4">
         <h2 className="h2">App icon</h2>
         <p className="muted" style={{ margin: "2px 0 0", fontSize: "0.875rem" }}>The picture on your browser tab, and on your home screen when you add the site to it.</p>
         <div className="icon-picks mt-3" role="radiogroup" aria-label="App icon">
@@ -121,7 +121,7 @@ export default function SettingsPage({ rows, notify, s, gcal }) {
           })}
         </div>
         <p className="muted" style={{ margin: "10px 0 0", fontSize: "0.8125rem" }}>Already on your home screen? Phones keep the icon from when you added it, so remove it and add the site again to see the new one.</p>
-      </section>
+      </section>}
       <section className="panel p-4 mb-4">
         <h2 className="h2">My day header</h2>
         <p className="muted" style={{ margin: "2px 0 0", fontSize: "0.875rem" }}>Uses the theme's picture unless you upload your own.</p>

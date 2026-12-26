@@ -2,8 +2,7 @@
 import { useEffect } from "react";
 
 export const APP_ICONS = [
-  { id: "peek", name: "Peeking frog", dir: "/icons", v: "?v=2", bg: "#D7C291" },
-  { id: "flower", name: "Frog with a flower", dir: "/icons/flower", v: "?v=1", bg: "#F0D9A9" },
+  { id: "cat", name: "Sleepy cat", dir: "/icons", v: "?v=3", bg: "#F6F1E8" },
 ];
 export const iconOf = (id) => APP_ICONS.find((i) => i.id === id) || APP_ICONS[0];
 

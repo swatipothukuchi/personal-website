@@ -182,7 +182,7 @@ export default function Shell({ user, notify }) {
       <aside className="hidden md:block md:w-64 md:flex-shrink-0 p-3 md:min-h-screen"
         style={{ background: "var(--side)", borderRight: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
         <div className="px-2 pt-1 pb-4 hidden md:flex items-center gap-2">
-          <img src="/frog.png" alt="" className="side-frog" />
+          <img src="/cat.png" alt="" className="side-frog" />
           <div className="labname">{SITE_TITLE}</div>
         </div>
         <nav className="flex md:flex-col gap-1 overflow-x-auto" aria-label="Main">
@@ -197,7 +197,7 @@ export default function Shell({ user, notify }) {
 
       <main className="flex-1 min-w-0">
         <header className="app-header mobile-bar md:hidden">
-          <button className="mobile-home" onClick={() => goto("today")} aria-label={`${SITE_TITLE} home`}><img src="/frog.png" alt="" /></button>
+          <button className="mobile-home" onClick={() => goto("today")} aria-label={`${SITE_TITLE} home`}><img src="/cat.png" alt="" /></button>
           <span className="mobile-title">{label}</span>
           <WatchMenu watch={rows.watch} saveWatch={s.watch[1]} notify={notify} className="btn btn-ghost mobile-icon" size={19} />
           <button className="btn btn-ghost mobile-icon" aria-pressed={musicOn} aria-label={musicOn ? "Pause the music" : "Music"} onClick={toggleMusic}><Music size={19} /></button>
@@ -231,7 +231,7 @@ export default function Shell({ user, notify }) {
         <div className="menu-sheet-wrap md:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMenu(false)}>
           <div className="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="flex items-center gap-2"><img src="/frog.png" alt="" style={{ width: 30 }} /><strong>{SITE_TITLE}</strong></span>
+              <span className="flex items-center gap-2"><img src="/cat.png" alt="" style={{ width: 30 }} /><strong>{SITE_TITLE}</strong></span>
               <button className="btn btn-ghost mobile-icon" onClick={() => setMenu(false)} aria-label="Close the menu" autoFocus><X size={22} /></button>
             </div>
             {(() => {
