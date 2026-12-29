@@ -112,6 +112,19 @@ export function useVault([items, api, loaded], [meta, saveMeta, metaReady], noti
     await unlockWith(k);
     return true;
   };
+  /**
+   * Forgot the passphrase: nothing can open the old private notes, so delete them and clear the
+   * passphrase so a new one can be made. Normal notes aren't touched.
+   */
+  const startOver = async () => {
+    if (!metaReady) return false;
+    const old = itemsRef.current.filter((n) => n.private);
+    for (const n of old) { const ok = await api.remove(n.id); if (ok === false) return false; }
+    const ok = await saveMeta({ salt: null, iter: null, check: null });
+    if (ok === false) return false;
+    lock();
+    return true;
+  };
   const unlock = async (pass) => {
     if (!meta?.check) return false;
     const k = await deriveKey(pass, meta.salt, meta.iter || ITER);
@@ -185,7 +198,8 @@ export function useVault([items, api, loaded], [meta, saveMeta, metaReady], noti
     return { ...n, ...secretOf({}), onDay: false, locked: true, unreadable: !!(key && p?.bad) };
   });
 
-  return { status, ready: metaReady, notes: [notes, wapi, loaded], create, unlock, lock, addPrivate, makePrivate, makePublic };
+  const privateCount = items.filter((n) => n.private).length;
+  return { status, ready: metaReady, notes: [notes, wapi, loaded], create, unlock, lock, startOver, privateCount, addPrivate, makePrivate, makePublic };
 }
 
 /* ---------- asking for the passphrase ---------- */
@@ -198,6 +212,8 @@ export function PassForm({ vault, onDone, autoFocus = true }) {
   const [show, setShow] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [sure, setSure] = useState("");
   const submit = async (e) => {
     e.preventDefault();
     setErr("");
@@ -213,6 +229,35 @@ export function PassForm({ vault, onDone, autoFocus = true }) {
     setPass(""); setAgain("");
     onDone?.();
   };
+  if (forgot && !making) {
+    const n = vault.privateCount;
+    const restart = async (e) => {
+      e.preventDefault();
+      setBusy(true);
+      const ok = await vault.startOver();
+      setBusy(false);
+      if (!ok) return setErr("That didn't work. Check your connection and try again.");
+      setForgot(false); setSure(""); setErr("");
+    };
+    return (
+      <form className="grid gap-3" onSubmit={restart}>
+        <p style={{ margin: 0, fontSize: "0.875rem" }}>
+          Nobody can recover a forgotten passphrase, not even this site. You can start over with a new one, but
+          <strong> your {n} private note{n === 1 ? "" : "s"} will be deleted for good</strong>, because nothing can open {n === 1 ? "it" : "them"} without the old passphrase.
+          Your normal notes stay as they are.
+        </p>
+        <p className="muted" style={{ margin: 0, fontSize: "0.8125rem" }}>If you might remember it later, don't do this yet.</p>
+        <label className="lbl">Type <strong>delete</strong> to confirm
+          <input className="inp" value={sure} onChange={(e) => setSure(e.target.value)} autoFocus autoComplete="off" />
+        </label>
+        {err && <p role="alert" style={{ margin: 0, color: "var(--bad)", fontSize: "0.875rem" }}>{err}</p>}
+        <div className="flex justify-between gap-2">
+          <button type="button" className="btn btn-ghost" onClick={() => { setForgot(false); setSure(""); setErr(""); }}>Back</button>
+          <button className="btn btn-danger" disabled={busy || sure.trim().toLowerCase() !== "delete"}>{busy ? "Deleting…" : `Delete ${n} and start over`}</button>
+        </div>
+      </form>
+    );
+  }
   return (
     <form className="grid gap-3" onSubmit={submit}>
       {making && (
@@ -235,7 +280,8 @@ export function PassForm({ vault, onDone, autoFocus = true }) {
       )}
       {vault.status === "loading" && <p className="muted" style={{ margin: 0 }}>Loading…</p>}
       {err && <p role="alert" style={{ margin: 0, color: "var(--bad)", fontSize: "0.875rem" }}>{err}</p>}
-      <div className="flex justify-end">
+      <div className="flex items-center justify-end gap-2">
+        {!making && vault.status === "locked" && <button type="button" className="linkish muted" style={{ marginRight: "auto", fontSize: "0.8125rem" }} onClick={() => { setForgot(true); setErr(""); }}>Forgot your passphrase?</button>}
         <button className="btn btn-primary" disabled={busy || vault.status === "loading"}><Lock size={14} /> {busy ? (making ? "Setting up…" : "Unlocking…") : making ? "Turn on private notes" : "Unlock"}</button>
       </div>
     </form>
